@@ -13,7 +13,7 @@ export function smsText(s) {
     s.practice ? 'DIEN TAP, KHONG PHAI THAT.' : 'CAN CUU.',
     s.point ? `Toa do ${coords(s.point)}${s.point.acc ? ` (sai so ${Math.round(s.point.acc)}m)` : ''}.` : '',
     s.where ? `Cho o: ${plain(s.where)}.` : '',
-    s.place ? `Gan ${plain(s.place)}, Quang Tri.` : '',
+    s.place ? `Gan ${plain(s.place)}.` : '',
     `${s.people} nguoi.`,
     s.needs.length ? `${plain(s.needs.join('; '))}.` : '',
     s.phone ? `Goi lai: ${s.phone}.` : '',

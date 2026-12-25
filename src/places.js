@@ -1,70 +1,37 @@
-// Xã, phường của tỉnh Quảng Trị (từ 7/2025) mà ứng dụng có dữ liệu. Mã xã lấy từ hệ thống cảnh báo lũ quét của
-// Trung tâm Dự báo khí tượng thủy văn quốc gia; mã 0 nghĩa là chưa thấy mã, khi đó đối chiếu theo tên.
-// [mã xã, tên, vĩ độ, kinh độ, điểm sông]
-const ROWS = [
-  [1735, 'Đồng Sơn', 17.422, 106.552, 'donghoi'],
-  [1737, 'Minh Hóa', 17.796, 105.978, null],
-  [1738, 'Dân Hóa', 17.752, 105.771, null],
-  [1739, 'Tân Thành', 17.872, 105.81, null],
-  [1740, 'Kim Điền', 17.826, 105.871, null],
-  [1741, 'Kim Phú', 17.772, 106.069, null],
-  [1742, 'Đồng Lê', 17.874, 106.012, 'dongle'],
-  [1743, 'Tuyên Sơn', 18.044, 105.913, null],
-  [1744, 'Tuyên Lâm', 17.934, 105.768, null],
-  [1745, 'Tuyên Phú', 17.858, 106.122, 'dongle'],
-  [1746, 'Tuyên Bình', 17.84, 106.213, 'dongle'],
-  [1747, 'Tuyên Hóa', 17.789, 106.25, 'badon'],
-  [1749, 'Phú Trạch', 17.93, 106.42, null],
-  [1750, 'Trung Thuần', 17.84, 106.33, null],
-  [1751, 'Hòa Trạch', 17.883, 106.369, null],
-  [1752, 'Tân Gianh', 17.786, 106.317, 'badon'],
-  [1753, 'Quảng Trạch', 17.843, 106.351, null],
-  [1755, 'Nam Ba Đồn', 17.733, 106.351, 'badon'],
-  [1756, 'Nam Gianh', 17.704, 106.383, 'badon'],
-  [1757, 'Hoàn Lão', 17.568, 106.475, null],
-  [1758, 'Bắc Trạch', 17.682, 106.452, 'badon'],
-  [1759, 'Phong Nha', 17.622, 106.265, 'phongnha'],
-  [1760, 'Bố Trạch', 17.6, 106.4, null],
-  [1761, 'Thượng Trạch', 17.449, 106.09, null],
-  [1762, 'Đông Trạch', 17.641, 106.456, null],
-  [1763, 'Nam Trạch', 17.463, 106.494, null],
-  [1764, 'Trường Sơn', 17.253, 106.423, null],
-  [1765, 'Quảng Ninh', 17.394, 106.593, 'donghoi'],
-  [1767, 'Trường Ninh', 17.334, 106.638, 'donghoi'],
-  [1768, 'Lệ Ninh', 17.25, 106.69, 'lethuy'],
-  [1773, 'Trường Phú', 17.206, 106.72, 'lethuy'],
-  [1774, 'Kim Ngân', 17.046, 106.748, null],
-  [1777, 'Quảng Trị', 16.747, 107.187, 'quangtri'],
-  [1779, 'Bến Quan', 16.937, 106.805, null],
-  [1783, 'Khe Sanh', 16.623, 106.732, null],
-  [1784, 'Lao Bảo', 16.627, 106.6, null],
-  [1785, 'Hướng Lập', 16.932, 106.623, null],
-  [1786, 'Hướng Phùng', 16.727, 106.596, null],
-  [1787, 'Tân Lập', 16.614, 106.688, null],
-  [1788, 'A Dơi', 16.488, 106.748, null],
-  [1789, 'Lìa', 16.484, 106.709, null],
-  [1793, 'Cồn Tiên', 16.89, 106.88, null],
-  [1794, 'Hướng Hiệp', 16.703, 106.877, 'dakrong'],
-  [1795, 'Đakrông', 16.652, 106.835, 'dakrong'],
-  [1796, 'Ba Lòng', 16.621, 107.024, 'dakrong'],
-  [1797, 'Tà Rụt', 16.427, 107.008, 'tarut'],
-  [1798, 'La Lay', 16.353, 106.979, 'tarut'],
-  [1799, 'Cam Lộ', 16.776, 106.95, 'dongha'],
-  [1800, 'Hiếu Giang', 16.828, 106.958, 'dongha'],
-  [1801, 'Triệu Phong', 16.79, 107.16, 'quangtri'],
-  [1805, 'Ái Tử', 16.76, 107.13, 'quangtri'],
-  [1808, 'Hải Lăng', 16.693, 107.25, 'quangtri'],
-  [1809, 'Nam Hải Lăng', 16.617, 107.256, null],
-  [0, 'Lệ Thủy', 17.224, 106.789, 'lethuy'],
-  [0, 'Đông Hà', 16.816, 107.1, 'dongha'],
-  [0, 'Đồng Hới', 17.469, 106.622, 'donghoi'],
-  [0, 'Ba Đồn', 17.754, 106.422, 'badon'],
-  [0, 'Gio Linh', 16.93, 107.08, null],
-  [0, 'Cửa Việt', 16.9, 107.17, 'dongha'],
-  [0, 'Vĩnh Linh', 17.06, 107.01, null],
-];
-export const PLACES = ROWS.map(([code, name, lat, lon, river]) => ({ id: fold(name).replace(/ /g, '-'), code, name, lat, lon, river }))
-  .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+// Tỉnh, xã, phường, đặc khu cả nước. Danh sách nằm ở maps/xa.json: 34 tỉnh, thành và 3.321 đơn vị cấp xã theo
+// Quyết định 19/2025/QĐ-TTg và các nghị quyết có hiệu lực tới 20/9/2026 (Đồng Nai, Quảng Ninh, Bắc Ninh).
+export const TYPES = ['Phường', 'Xã', 'Đặc khu'];
+
+/** Nơi hiện ra khi mới vào trang. Có sẵn trong mã để không phải chờ tải danh sách. */
+export const DEFAULT = { id: '18880', type: 0, name: 'Đồng Hới', province: 'Quảng Trị', pcode: '44', lat: 17.453, lon: 106.631, coast: true, far: false, river: 'donghoi' };
+
+// Hai quần đảo trải rộng hàng trăm km: đọc thời tiết ở vài đảo rồi lấy chỗ xấu nhất.
+const SPOTS = {
+  20333: [[16.534, 111.608], [16.834, 112.338], [15.785, 111.2]], // Hoàng Sa, Phú Lâm, Tri Tôn
+  22736: [[8.645, 111.92], [11.43, 114.33], [10.18, 114.365], [9.886, 114.33], [7.89, 112.92]], // Trường Sa, Song Tử Tây, Nam Yết, Sinh Tồn, An Bang
+};
+export const spots = (p) => (SPOTS[p.id] ?? [[p.lat, p.lon]]).map(([lat, lon]) => ({ lat, lon }));
+
+// Xã đã chọn sẵn điểm sông và biết tên sông; nơi khác thì sources.js tự tìm sông lớn gần nhất.
+const RIVER_OF = Object.fromEntries(Object.entries({
+  donghoi: '18871 19207 19237 18880',
+  dongle: '18949 18985 18991',
+  badon: '18997 19051 19075 19093 19126 19009',
+  phongnha: '19138',
+  lethuy: '19246 19309 19249',
+  quangtri: '19360 19624 19669 19702',
+  dakrong: '19555 19564 19567',
+  tarut: '19588 19594',
+  dongha: '19597 19603 19333 19496',
+}).flatMap(([river, ids]) => ids.split(' ').map((id) => [id, river])));
+
+export const readPlaces = (raw) => raw.provinces.flatMap(([pcode, province, list]) => list.map(([id, type, name, lat, lon, coast]) => (
+  { id, type, name, province, pcode, lat, lon, coast: Boolean(coast), far: id in SPOTS, river: RIVER_OF[id] ?? null })));
+
+export const label = (p) => `${TYPES[p.type]} ${p.name}`;
+/** Dùng giữa câu: "xã Phú Lộc". */
+export const inline = (p) => `${TYPES[p.type].toLowerCase()} ${p.name}`;
+export const fullName = (p) => `${label(p)}, ${p.province}`;
 
 // Điểm đọc lưu lượng của mô hình GloFAS. q2, q5, top: lưu lượng ngày lớn nhất trong năm, giai đoạn 2005-2025
 // (21 năm), lần lượt là giá trị giữa, giá trị cao thứ năm và giá trị cao nhất.
@@ -80,9 +47,32 @@ export const RIVERS = {
   tarut: { lat: 16.375, lon: 106.975, name: 'sông Đakrông', q2: 270, q5: 329, top: 504 },
 };
 
+/** Bỏ dấu, bỏ chữ "xã", "phường", "tỉnh" ở đầu, để so tên và tìm kiếm. */
 export function fold(s) {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-    .replace(/^(p\.|x\.|tt\.|phuong|xa|thi tran|dac khu)\s*/, '').trim();
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    .replace(/^(p|x|tt|tp|phuong|xa|thi tran|dac khu|tinh|thanh pho) (?=\S)/, '');
+}
+/** Các dấu theo thứ tự, để phân biệt Văn Lang với Văn Lăng mà vẫn coi Hoà với Hòa là một. */
+const marks = (s) => s.toLowerCase().normalize('NFD').replace(/[^\u0300-\u036fđ]/g, '');
+
+/** Tên trong bản tin có phải là xã này không. `twins`: xã khác cùng tỉnh, bỏ dấu thì trùng tên. */
+export function sameCommune(place, name, province) {
+  if (fold(province) !== fold(place.province) || fold(name) !== fold(place.name)) return false;
+  return !TWINS.has(`${place.pcode} ${fold(place.name)}`) || marks(name.replace(/^(P|X|TT)\.\s*/, '')) === marks(place.name);
+}
+export const TWINS = new Set(['19 van lang', '31 cam giang', '38 dong tien', '51 son ha', '51 ba to', '75 loc thanh', '79 thanh an', '80 tan thanh', '82 my tho', '82 tan thanh']);
+
+/** Tìm theo tên xã, có thể kèm tên tỉnh: "tan thanh ca mau". */
+export function search(list, text, max = 30) {
+  const q = fold(text); if (!q) return [];
+  const words = q.split(' '); const score = [];
+  for (const p of list) {
+    const name = fold(p.name); const all = `${name} ${fold(p.province)}`;
+    if (!words.every((w) => ` ${all}`.includes(` ${w}`))) continue;
+    score.push([name === q ? 0 : all.startsWith(q) ? 1 : ` ${name}`.includes(` ${q}`) ? 2 : 3, p]);
+  }
+  const near = score.filter(([n]) => n < 3); // có tên trùng thì bỏ các kết quả chỉ trùng từng chữ
+  return (near.length ? near : score).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'vi') || a[1].province.localeCompare(b[1].province, 'vi')).slice(0, max).map(([, p]) => p);
 }
 
 export function km(a, b) {
@@ -90,10 +80,32 @@ export function km(a, b) {
   const x = (b.lon - a.lon) * r * Math.cos(((a.lat + b.lat) / 2) * r);
   return Math.hypot(x, (b.lat - a.lat) * r) * 6371;
 }
+export const kmTo = (place, point) => Math.min(...spots(place).map((s) => km(s, point)));
 
-/** Xã gần nhất, hoặc null khi cách hơn 20 km: ngoài đó ứng dụng không có dữ liệu. */
-export function nearest(point) {
-  let best = null;
-  for (const p of PLACES) { const d = km(point, p); if (!best || d < best.d) best = { place: p, d }; }
-  return best && best.d <= 20 ? best : null;
+/** Các xã có tâm gần điểm này nhất. */
+export const around = (list, point, n = 12) => list.map((place) => ({ place, d: kmTo(place, point) })).sort((a, b) => a.d - b.d).slice(0, n);
+
+/** Điểm có nằm trong ranh giới không. Ranh giới lưu dạng hiệu số, đơn vị 0,0005 độ. */
+export function inside(rings, point) {
+  const px = point.lon / 0.0005; const py = point.lat / 0.0005; let hit = false;
+  for (const r of rings) {
+    let x = r[0]; let y = r[1];
+    for (let i = 2; i < r.length; i += 2) {
+      const nx = x + r[i]; const ny = y + r[i + 1];
+      if ((y > py) !== (ny > py) && px < ((nx - x) * (py - y)) / (ny - y) + x) hit = !hit;
+      x = nx; y = ny;
+    }
+  }
+  return hit;
+}
+
+/** Xã chứa điểm này. `borders(pcode)` tải ranh giới của một tỉnh. Trả null khi ở ngoài Việt Nam. */
+export async function locate(list, point, borders) {
+  const near = around(list, point);
+  if (near[0].d > (near[0].place.far ? 250 : 80)) return null;
+  for (const pcode of [...new Set(near.map((x) => x.place.pcode))].slice(0, 3)) {
+    let b; try { b = await borders(pcode); } catch { continue; }
+    for (const { place } of near) if (place.pcode === pcode && b[place.id] && inside(b[place.id], point)) return { place, exact: true };
+  }
+  return near[0].d <= (near[0].place.far ? 250 : 15) ? { place: near[0].place, exact: false } : null;
 }
