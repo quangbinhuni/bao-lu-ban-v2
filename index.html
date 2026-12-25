@@ -77,6 +77,7 @@
     </div>
     <div id="controls"></div>
     <p id="readout" class="readout" role="status"></p>
+    <button id="drill" type="button" class="plain" hidden>Tập cầu cứu (diễn tập)</button>
     <ul id="legend" class="legend"></ul>
     <p id="map-source" class="small"></p>
   </section>
@@ -84,13 +85,14 @@
     <h2 id="h-src">Nguồn số liệu</h2>
     <div id="sources"></div>
     <p class="small">Bản thử nghiệm. Khi có thiên tai, hãy theo bản tin chính thức và chính quyền xã.</p>
-    <p class="small">Tin chính thức: <a href="https://nchmf.gov.vn/">Trung tâm Dự báo khí tượng thủy văn quốc gia</a> và <a href="https://luquetsatlo.nchmf.gov.vn/">hệ thống cảnh báo lũ quét, sạt lở</a>. Số 112 nhận tin về thiên tai và yêu cầu cứu nạn suốt ngày đêm, miễn phí.</p>
+    <p class="small">Tin chính thức: <a href="https://nchmf.gov.vn/">Trung tâm Dự báo khí tượng thủy văn quốc gia</a> và <a href="https://luquetsatlo.nchmf.gov.vn/">hệ thống cảnh báo lũ quét, sạt lở</a>.</p>
+    <p class="help">Cần cứu nạn: <a href="tel:112">gọi 112</a>, miễn phí, suốt ngày đêm. Nút cầu cứu chỉ hiện khi máy biết vị trí và nơi đó đang nguy hiểm.</p>
     <p class="small">Tên và ranh giới 3.321 xã, phường, đặc khu cập nhật tới ngày 20/9/2026. Bản thử nghiệm của ThS. Hoàng Anh Vũ, chưa phải dịch vụ của trường hay của cơ quan nhà nước.</p>
   </section>
 </main>
-<div id="sos-bar"><a id="sos" href="tel:112" role="button"><b>Cầu cứu</b><span id="sos-hint">Gọi 112, nhắn vị trí</span></a></div>
+<div id="sos-bar" class="big" hidden><a id="sos" href="tel:112" role="button"><b>Cầu cứu ngay</b><span id="sos-hint">Gọi 112, nhắn vị trí</span></a></div>
 
-<noscript><p class="notice off">Điện thoại này không chạy được bản đồ. Cần cứu thì gọi 112.</p></noscript>
+<noscript><p class="notice off">Điện thoại này không chạy được bản đồ. Cần cứu thì <a href="tel:112">gọi 112</a>.</p></noscript>
 
 <dialog id="sheet" aria-labelledby="sheet-h">
   <div class="head"><h2 id="sheet-h"></h2><button class="close" type="button" aria-label="Đóng">×</button></div>

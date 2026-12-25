@@ -4,7 +4,7 @@ import * as sources from './src/sources.js';
 import { AREAS, REPLAY, areaFor, cellOf, compare, decode, depthAt, stage } from './src/flood.js';
 import { ground, draw, clampView, DEPTHS, RIVER, SAT } from './src/map.js';
 import { latest, pixels } from './src/satellite.js';
-import { NEEDS, coords, outbox, payload, problems, send, smsLink, smsText } from './src/sos.js';
+import { NEEDS, coords, outbox, payload, problems, send, showSos, smsLink, smsText } from './src/sos.js';
 import { country } from './src/country.js';
 import { ago, clock, dayText, vn, when } from './src/time.js';
 import { ENDPOINT } from './config.js';
@@ -31,6 +31,8 @@ let data = {}; const failed = {};
 let area = areaFor(place) ?? 'le-thuy'; let mode = 'satellite';
 let day = 13; let tryLevel = 2; let satDate = 'now'; let playing = null;
 let view = { x: 0.5, y: 0.5, z: 1 }; let me = null; let here = null; // here: vị trí thật của máy, chỉ giữ khi trang còn mở
+// Nơi máy đo được, dùng cho nút cầu cứu; không đổi khi xem xã khác. own: số liệu riêng của xã đó.
+let spot = null; let sosOn = false; const NEAR = 3000; const HOLD = 24 * HOUR;
 const grids = {}; const bases = {}; const live = {};
 const STORED = { at: Date.parse('2026-12-17T11:04:33Z') };
 const metres = (d) => (d < 1 ? d.toFixed(1) : (Math.round(d * 2) / 2).toFixed(1)).replace('.', ',');
@@ -91,7 +93,6 @@ function render() {
     d.dataset.k = k; d.open = open.has(k); return d;
   }));
   $('far-note').hidden = !place.far;
-  $('top').dataset.sos = overall.level >= 2 ? 'now' : '';
   renderSources(); renderSos();
 }
 
@@ -123,6 +124,15 @@ async function refresh(force = false) {
     if (!v.own) nation.count();
   }));
 }
+/** Đang xem xã khác thì vẫn đọc số liệu riêng cho nơi đang đứng, để nút cầu cứu đúng. */
+async function refreshSpot() {
+  const s = spot; if (!s || s.place.id === place.id) return;
+  await Promise.all(['river', 'weather', 'sea'].filter((k) => !(k === 'sea' && !s.place.coast) && !(k === 'river' && s.place.far)).map(async (k) => {
+    if (s.own[k] && Date.now() - (s.own[k].got ?? 0) < SOURCES[k].every) return;
+    try { s.own[k] = { ...await sources[k](s.place, memory), got: Date.now() }; } catch { /* giữ số cũ, risk.js tự bỏ khi quá hạn */ }
+  }));
+  if (spot === s) renderSos();
+}
 function restore() { // số liệu lần trước còn hạn thì dùng tạm; quá hạn thì risk.js tự bỏ
   for (const s in SOURCES) { if (data[s] && !SOURCES[s].own) continue; const d = memory.get(`so-${s}`); if (d?.data && d.at && d.key === keyOf(s)) data[s] = d; else delete data[s]; }
 }
@@ -130,11 +140,11 @@ function restore() { // số liệu lần trước còn hạn thì dùng tạm; 
 // ---------- Chọn nơi ----------
 function setPlace(p, by) {
   place = p; how = by; memory.set('noi', { place: p, how: by });
-  if (by === 'chosen') { here = null; invite(null); }
+  if (by === 'chosen') { here = null; invite(spot ? null : 'ask'); }
   for (const k in failed) if (SOURCES[k].own) delete failed[k];
   restore();
   const a = areaFor(p); if (a) { area = a; me = null; view = { x: 0.5, y: 0.5, z: 1 }; }
-  render(); showMap(); nation.paint(); refresh();
+  render(); showMap(); nation.paint(); refresh(); refreshSpot();
 }
 function openPlace(pcode) {
   $('place-find').value = ''; $('place-province').value = ''; $('place-commune').hidden = true; $('place-dialog').showModal(); listPlaces();
@@ -170,24 +180,41 @@ function invite(state, extra = '') {
   const box = $('invite'); box.hidden = !state; if (!state) return;
   const go = ['Dùng vị trí', () => useLocation()]; const choose = ['Chọn xã', () => openPlace()];
   const [text, button] = {
-    ask: [`Đang xem ${place.name}. Cho phép lấy vị trí để xem đúng chỗ mình.`, go],
+    ask: [`Đang xem ${place.name}. Bật vị trí để xem đúng chỗ mình và có nút cầu cứu khi nơi đó nguy hiểm.`, go],
     finding: ['Đang tìm vị trí. Nếu máy hỏi, hãy bấm cho phép.', null],
     denied: [`Máy chưa cho lấy vị trí, nên vẫn xem ${place.name}. Bật lại trong cài đặt trình duyệt, hoặc chọn xã.`, choose],
     failed: [`Chưa lấy được vị trí, nên vẫn xem ${place.name}.`, ['Thử lại', () => useLocation()]],
     outside: [`Vị trí này ở ngoài Việt Nam, nên vẫn xem ${place.name}.`, choose],
-    rough: [`Vị trí chỉ gần đúng${extra}. Nếu ${inline(place)} chưa phải nơi đang đứng, hãy chọn lại.`, choose],
+    vague: [`Vị trí chỉ gần đúng, sai số khoảng ${extra} km, nên chưa có nút cầu cứu. Bật vị trí chính xác cho trình duyệt rồi thử lại.`, ['Thử lại', () => useLocation()]],
+    rough: [`Vị trí chỉ gần đúng. Nếu ${inline(place)} chưa phải nơi đang đứng, hãy chọn lại.`, choose],
   }[state];
   box.replaceChildren(el('p', { textContent: text }), ...(button ? [el('button', { type: 'button', textContent: button[0], onclick: button[1] })] : []));
 }
 let asking = false;
+/** Ghi nơi vừa đo. Sai số quá lớn thì chưa coi là biết vị trí. */
+function pinpoint(p, found) {
+  if (!found || p.acc > NEAR) { spot = null; return; }
+  if (spot?.place.id !== found.place.id) { const last = memory.get('canh-bao'); sosOn = Boolean(last && last.id === found.place.id && Date.now() - last.at < HOLD); }
+  spot = { place: found.place, lat: p.lat, lon: p.lon, acc: p.acc, at: Date.now(), own: spot?.place.id === found.place.id ? spot.own : {} };
+}
+/** Đo lại lặng lẽ khi đã được phép, để nút cầu cứu đi theo người đang di chuyển. */
+async function follow(first = false) {
+  if (asking || (!first && (!spot || Date.now() - spot.at < 5 * MINUTE))) return;
+  asking = true;
+  try {
+    const p = await askPosition(); const found = await locate(await getList(), p, borders); if (!found) { spot = null; render(); return; }
+    if (p.acc > NEAR && spot) return;
+    pinpoint(p, found); if (how === 'here' && spot && place.id !== found.place.id) { here = { lat: p.lat, lon: p.lon }; setPlace(found.place, 'here'); } else { if (spot || first) invite(spot ? null : 'ask'); render(); refreshSpot(); }
+  } catch { if (first && how === 'chosen') invite('ask'); } finally { asking = false; }
+}
 async function useLocation() {
   if (asking) return; asking = true; $('locate-note').textContent = 'Đang tìm vị trí. Nếu máy hỏi, hãy bấm cho phép.'; invite('finding');
   try {
     const p = await askPosition(); const found = await locate(await getList(), p, borders);
     if (!found) { invite('outside'); $('locate-note').textContent = 'Vị trí này ở ngoài Việt Nam. Hãy tự chọn xã.'; return; }
-    here = { lat: p.lat, lon: p.lon }; setPlace(found.place, 'here');
+    pinpoint(p, found); here = { lat: p.lat, lon: p.lon }; setPlace(found.place, 'here');
     if (cellOf(AREAS[area], p) >= 0) { me = here; paint(); }
-    invite(p.acc > 3000 ? 'rough' : found.exact ? null : 'rough', p.acc > 3000 ? `, sai số khoảng ${Math.round(p.acc / 1000)} km` : '');
+    if (p.acc > NEAR) invite('vague', Math.round(p.acc / 1000)); else invite(found.exact ? null : 'rough');
     $('locate-note').textContent = ''; if ($('place-dialog').open) $('place-dialog').close();
   } catch (e) { const no = e?.code === 1; invite(no ? 'denied' : 'failed'); $('locate-note').textContent = no ? 'Máy chưa cho phép lấy vị trí. Hãy chọn xã ở dưới.' : 'Chưa lấy được vị trí. Hãy chọn xã ở dưới.'; } finally { asking = false; }
 }
@@ -243,8 +270,7 @@ const setDay = (i) => { day = i; paint(); };
 function play() { if (day >= REPLAY[area].length - 1) day = 0; playing = setInterval(() => { if (day >= REPLAY[area].length - 1) stop(); else setDay(day + 1); }, 900); $('play').textContent = 'Dừng'; paint(); }
 function stop() { clearInterval(playing); playing = null; if ($('play')) $('play').textContent = 'Chạy'; }
 
-let practice = false; let mapSeen = false; // chỉ diễn tập khi đang nhìn bản đồ mô phỏng
-new IntersectionObserver(([e]) => { mapSeen = e.isIntersecting; paint(); }, { threshold: 0.3 }).observe($('map'));
+let practice = false; 
 function paint() {
   if (!current) return;
   const a = AREAS[area]; const h = levelNow(); const sat = mode === 'satellite'; const s = live[area] ?? STORED;
@@ -255,9 +281,9 @@ function paint() {
   $('tape').textContent = sat ? `Ảnh vệ tinh ${clock(date)} ngày ${dayText(date)}` : mode === 'replay' ? `MÔ PHỎNG lũ ngày ${vn(dayMs(day)).getUTCDate()}/10/2020, không phải hiện nay` : 'MÔ PHỎNG, không phải hiện nay';
   document.querySelectorAll('.bars button').forEach((b, i) => b.classList.toggle('on', i === day));
   const i = cellOf(a, me); const d = i >= 0 ? depthAt(current, i, h) : 0;
-  practice = mapSeen && !sat && d >= 0.5;
+  practice = !sat && d >= 0.5;
   $('readout').textContent = sat ? (current.river[i] ? 'Chỗ đánh dấu là sông, hồ hoặc biển.' : mask[i] ? 'Chỗ đánh dấu: vệ tinh thấy mặt nước.' : 'Chỗ đánh dấu: vệ tinh không thấy mặt nước lúc chụp. Nước dưới tán cây, giữa nhà cửa có thể bị sót.')
-    : current.river[i] ? 'Chỗ đánh dấu là sông, hồ hoặc biển.' : d ? `Chỗ đánh dấu ngập khoảng ${metres(d)} m trong mô phỏng.${practice ? ' Nút cầu cứu ở dưới đã to lên để diễn tập.' : ''}` : 'Chỗ đánh dấu chưa ngập trong mô phỏng.';
+    : current.river[i] ? 'Chỗ đánh dấu là sông, hồ hoặc biển.' : d ? `Chỗ đánh dấu ngập khoảng ${metres(d)} m trong mô phỏng.` : 'Chỗ đánh dấu chưa ngập trong mô phỏng.';
   $('readout').dataset.deep = practice ? 'yes' : '';
   const key = (color, text, sim) => el('li', {}, Object.assign(el('i', { className: sim ? 'striped' : '' }), { style: `--c:${color}` }), text);
   $('legend').replaceChildren(key(RIVER, 'Sông, hồ, biển'), ...(sat ? [key(SAT, 'Mặt nước vệ tinh thấy thêm, gồm cả ruộng ngập')] : DEPTHS.map((k) => key(k.color, `Ngập mô phỏng ${k.text}`, true))));
@@ -285,11 +311,16 @@ new ResizeObserver(() => paint()).observe(canvas);
 let point = null; let realNow = false; let wasDrill = false; const box = outbox((() => { try { return localStorage; } catch { return { getItem: () => null, setItem() { throw new Error(); }, removeItem() {} }; } })());
 const drill = () => wasDrill && !realNow;
 function renderSos() {
-  const danger = $('top').dataset.sos === 'now' ; const big = danger || practice;
-  $('sos-bar').className = `${big ? 'big' : ''} ${big && !danger ? 'drill' : ''}`;
-  $('sos').firstElementChild.textContent = big && !danger ? 'Cầu cứu (diễn tập)' : big ? 'Cầu cứu ngay' : 'Cầu cứu';
-  $('sos-hint').textContent = 'Gọi 112, nhắn vị trí';
-  document.body.classList.toggle('sos-big', big);
+  if (spot) {
+    if (spot.place.id === place.id) spot.own = { river: data.river, weather: data.weather, sea: data.sea };
+    const { overall } = assess(spot.place, { ...data, ...spot.own }, Date.now());
+    sosOn = showSos(sosOn, true, overall);
+    if (overall.level >= 2) memory.set('canh-bao', { id: spot.place.id, at: Date.now() }); else if (!sosOn) memory.set('canh-bao', null);
+  }
+  const show = Boolean(spot && sosOn) || Boolean(box.get()); // còn thư chờ gửi thì vẫn mở lại được
+  $('sos-bar').hidden = !show; document.body.classList.toggle('sos-big', show);
+  $('sos-hint').textContent = spot && spot.place.id !== place.id ? `Đang đứng ở ${inline(spot.place)}. Gọi 112, nhắn vị trí` : 'Gọi 112, nhắn vị trí';
+  $('drill').hidden = !practice || show;
 }
 /** Tên xã trong tin cầu cứu: theo tọa độ nếu có, không thì theo nơi người dùng đã chọn. Nơi mặc định không tính. */
 const nearName = () => {
@@ -306,9 +337,15 @@ function fillSos() {
   const d = drill();
   $('practice').hidden = !d; $('call').hidden = d; $('call-off').hidden = !d; $('other-calls').hidden = d;
   const text = smsText(signal()); $('sms-text').textContent = text; $('sms').href = smsLink(text, $('to').value);
+  $('sos-locate').textContent = point ? 'Lấy lại vị trí' : 'Lấy vị trí của tôi';
   $('sos-point').textContent = point ? `Đã có vị trí ${coords(point)}, sai số khoảng ${Math.round(point.acc)} m.` : $('sos-point').dataset.why ?? 'Vị trí chỉ lấy khi bấm nút này.';
 }
-$('sos').onclick = (e) => { e.preventDefault(); realNow = false; wasDrill = practice && $('top').dataset.sos !== 'now'; $('to').value = memory.get('to') ?? ''; fillSos(); mailState(); $('sos-dialog').showModal(); $('sos-dialog').scrollTop = 0; };
+function openSos(practising) {
+  realNow = false; wasDrill = practising; point = !practising && spot ? { lat: spot.lat, lon: spot.lon, acc: spot.acc } : null;
+  $('to').value = memory.get('to') ?? ''; fillSos(); mailState(); $('sos-dialog').showModal(); $('sos-dialog').scrollTop = 0;
+}
+$('sos').onclick = (e) => { e.preventDefault(); openSos(false); };
+$('drill').onclick = () => openSos(true);
 $('real').onclick = () => { realNow = true; fillSos(); $('call').focus(); };
 $('sos-dialog').oninput = (e) => { if (e.target.id === 'to') memory.set('to', e.target.value); signal.id = undefined; fillSos(); };
 $('sos-dialog').addEventListener('close', () => { point = null; delete $('sos-point').dataset.why; }); // không giữ vị trí sau khi đóng
@@ -349,13 +386,12 @@ function notice() {
 }
 addEventListener('online', () => { notice(); refresh(true); nation.refresh(); retry(); });
 addEventListener('offline', () => { notice(); render(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); refresh(); nation.refresh(); } });
-setInterval(() => { render(); if (!document.hidden) { refresh(); nation.refresh(); retry(); } }, MINUTE);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); refresh(); refreshSpot(); follow(); nation.refresh(); } });
+setInterval(() => { render(); if (!document.hidden) { refresh(); refreshSpot(); follow(); nation.refresh(); retry(); } }, MINUTE);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 notice(); restore(); render(); refresh(); nation.refresh(); showMap(); retry();
 // Đã cho phép từ trước thì lấy vị trí luôn; chưa thì chỉ mời, không bật hộp hỏi khi mới vào.
-if (how !== 'chosen') {
-  const ask = () => invite(how === 'default' ? 'ask' : null);
-  const p = navigator.permissions?.query({ name: 'geolocation' });
-  if (p) p.then((r) => (r.state === 'granted' ? useLocation() : r.state === 'denied' && how === 'default' ? invite('denied') : ask())).catch(ask); else ask();
+{
+  const p = navigator.permissions?.query({ name: 'geolocation' }); const ask = () => invite('ask');
+  if (p) p.then((r) => (r.state === 'granted' ? (how === 'chosen' ? follow(true) : useLocation()) : r.state === 'denied' ? invite('denied') : ask())).catch(ask); else ask();
 }

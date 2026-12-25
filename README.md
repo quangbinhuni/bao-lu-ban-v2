@@ -9,6 +9,9 @@ Bản đồ Việt Nam tô màu theo tình hình lúc này: lũ quét, sạt l�
 - `maps/xa.json`, `maps/xa/`, `maps/vn.json`: tên và ranh giới xã, tỉnh, đảo, đã rút gọn để tải nhanh.
 - `server/Code.gs`: nơi nhận thư diễn tập, chạy bằng Google Apps Script, chỉ gửi về hộp thư của người triển khai.
 
+## Khi nào hiện nút cầu cứu
+Chỉ khi máy đã đo được vị trí (sai số tối đa 3 km) và xã ở đó đang ở mức Nguy hiểm hoặc Rất nguy hiểm. Xem xã khác không làm nút đổi theo. Mất mạng hay thiếu số liệu giữa chừng thì nút được giữ, tối đa 24 giờ sau lần báo nguy hiểm cuối khi mở lại trang. Lúc thường chỉ có dòng gọi 112 ở cuối trang.
+
 ## Giới hạn
 - Mức nguy hiểm do ứng dụng tự xếp, không phải cấp độ rủi ro thiên tai chính thức.
 - Cảnh báo lũ quét, sạt lở có đủ mọi xã trong bản tin. Bản đồ cả nước chỉ đọc mưa, gió, nước sông ở khoảng tám mươi điểm; khi chọn một xã thì đọc riêng cho xã đó.
