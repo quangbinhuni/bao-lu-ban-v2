@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báo lũ bản: mức nguy hiểm lũ, sạt lở, động đất ở Quảng Trị</title>
+<meta name="description" content="Xem mức nguy hiểm lũ quét, sạt lở, lũ sông, mưa, bão, động đất ở từng xã của Quảng Trị, bản đồ nước dâng mô phỏng và cách cầu cứu. Bản thử nghiệm.">
+<link rel="canonical" href="https://quangbinhuni.github.io/bao-lu-ban-v2/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A Vietnamese disaster-warning app for Quảng Trị province, phone first. A person picks a commune and sees one large danger level with a flood gauge, then flash flood, river, rain, storm and earthquake rows with sources and times. A map shows satellite water and a clearly marked simulated flood, and an SOS sheet offers calling 112, a text with coordinates, and a drill email.">
+<meta name="theme-color" content="#0b4a63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top" data-level="wait">
+  <div class="wrap bar">
+    <b>Báo lũ bản</b>
+    <button id="place" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg><span id="place-name">Chọn nơi ở</span></button>
+  </div>
+  <div class="wrap status" aria-live="polite">
+    <div>
+      <p id="status-for"></p>
+      <h1 id="title">Đang lấy số liệu</h1>
+      <p id="cause"></p>
+      <p id="advice"></p>
+      <p id="stamp"></p>
+    </div>
+    <svg id="gauge" viewBox="0 0 92 190" role="img" aria-label="Thước mức nguy hiểm"></svg>
+  </div>
+</header>
+<p id="notice" class="notice" hidden></p>
+<main class="wrap">
+  <section aria-labelledby="h-risk">
+    <h2 id="h-risk">Từng loại thiên tai</h2>
+    <div id="risks"></div>
+    <p class="small">Bốn mức này do ứng dụng tự xếp để dễ nhìn, không phải cấp độ rủi ro thiên tai Nhà nước công bố. Khi khác nhau, hãy theo bản tin chính thức và xã.</p>
+  </section>
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">Nước dâng tới đâu</h2>
+    <p id="map-note" class="small"></p>
+    <div id="areas" class="seg" role="group" aria-label="Vùng trên bản đồ"></div>
+    <div id="modes" class="seg" role="group" aria-label="Kiểu bản đồ"></div>
+    <div id="map" class="map">
+      <p id="tape" class="tape"></p>
+      <canvas id="canvas" tabindex="0" role="img" aria-label="Bản đồ vùng nước"></canvas>
+      <div class="zoom"><button id="zoom-in" type="button" aria-label="Phóng to">+</button><button id="zoom-out" type="button" aria-label="Thu nhỏ">−</button></div>
+    </div>
+    <div id="controls"></div>
+    <p id="readout" class="readout" role="status"></p>
+    <ul id="legend" class="legend"></ul>
+    <p id="map-source" class="small"></p>
+  </section>
+  <section aria-labelledby="h-src">
+    <h2 id="h-src">Nguồn số liệu</h2>
+    <div id="sources"></div>
+    <p class="small">Tin chính thức: <a href="https://nchmf.gov.vn/">Trung tâm Dự báo khí tượng thủy văn quốc gia</a> và <a href="https://luquetsatlo.nchmf.gov.vn/">hệ thống cảnh báo lũ quét, sạt lở</a>. Số 112 nhận tin về thiên tai và yêu cầu cứu nạn suốt ngày đêm, miễn phí.</p>
+    <p class="small">Bản thử nghiệm của ThS. Hoàng Anh Vũ, chưa phải dịch vụ của trường hay của cơ quan nhà nước.</p>
+  </section>
+</main>
+<div id="sos-bar"><button id="sos" type="button" aria-haspopup="dialog"><b>Cầu cứu</b><span id="sos-hint">Gọi 112, nhắn vị trí</span></button></div>
+
+<dialog id="place-dialog" aria-labelledby="pd-h">
+  <div class="head"><h2 id="pd-h">Nơi ở của tôi</h2><button class="close" type="button" aria-label="Đóng">×</button></div>
+  <button id="locate" class="wide" type="button">Lấy vị trí của tôi</button>
+  <p id="locate-note" class="small" role="status">Vị trí chỉ dùng trên máy này để tìm xã gần nhất, không gửi đi và không lưu lại.</p>
+  <label for="place-select">Hoặc chọn xã, phường</label>
+  <select id="place-select"></select>
+</dialog>
+
+<dialog id="sos-dialog" aria-labelledby="sd-h">
+  <div class="head"><h2 id="sd-h">Cầu cứu</h2><button class="close" type="button" aria-label="Đóng">×</button></div>
+  <div id="practice" class="practice" hidden><p><b>Đang diễn tập.</b> Nước trên bản đồ là mô phỏng.</p><button id="real" type="button">Tôi cần cứu thật</button></div>
+  <a id="call" class="call" href="tel:112"><b>Gọi 112</b><span>Miễn phí, suốt ngày đêm. Gọi trước tiên.</span></a>
+  <p id="call-off" class="call off" hidden><b>Bước 1: gọi 112</b><span>Khi diễn tập, đừng gọi số này.</span></p>
+  <p class="small" id="other-calls">Cứu hỏa, cứu nạn: <a href="tel:114">114</a>. Cấp cứu y tế: <a href="tel:115">115</a>.</p>
+  <h3>Tôi đang ở đâu</h3>
+  <button id="sos-locate" class="wide" type="button">Lấy vị trí của tôi</button>
+  <p id="sos-point" class="small" role="status">Vị trí chỉ lấy khi bấm nút này.</p>
+  <label for="where">Chỗ ở: thôn, xã, gần đâu</label>
+  <input id="where" autocomplete="off" maxlength="200">
+  <div class="two">
+    <div><label for="people">Số người</label><input id="people" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+    <div><label for="phone">Điện thoại gọi lại</label><input id="phone" type="tel" autocomplete="tel" maxlength="16"></div>
+  </div>
+  <fieldset><legend>Đang cần gì</legend><div id="needs"></div></fieldset>
+  <input id="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <h3>Nhắn tin kèm tọa độ</h3>
+  <p class="small">Tin nhắn vẫn có thể đi khi mất mạng dữ liệu. Hãy gửi cho người thân, trưởng thôn. Chưa rõ số 112 có nhận tin nhắn hay không.</p>
+  <label for="to">Gửi tới số (để trống thì chọn trong danh bạ)</label>
+  <input id="to" type="tel" autocomplete="off" maxlength="16">
+  <a id="sms" class="wide link" href="sms:">Mở tin nhắn soạn sẵn</a>
+  <details><summary>Xem nội dung tin nhắn</summary><p id="sms-text" class="quote"></p></details>
+  <h3>Gửi thư, đang thử nghiệm</h3>
+  <p class="small"><b>Chưa có đội cứu hộ nào nhận thư này.</b> Thư diễn tập chỉ về hộp thư của người làm ứng dụng, gồm vị trí, số điện thoại và những gì ghi ở trên.</p>
+  <button id="mail" class="wide" type="button">Gửi thư diễn tập</button>
+  <div id="mail-state" role="status"></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
