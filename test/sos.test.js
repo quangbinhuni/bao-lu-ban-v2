@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { smsText, smsLink, problems, payload, send, outbox } from '../src/sos.js';
+import { smsText, smsLink, problems, payload, send, outbox, showSos } from '../src/sos.js';
 
 const s = { id: 'abc', at: Date.parse('2026-12-25T08:48:00Z'), people: 4, needs: ['Nước vào nhà'], where: 'Thôn Đông Thành', phone: '0912345678', place: 'Lệ Thủy', point: { lat: 17.2241, lon: 106.7892, acc: 18.4 } };
 test('tin nhắn không dấu, có tọa độ và giờ', () => {
@@ -34,4 +34,13 @@ test('tín hiệu chờ tự hết hạn', () => {
   box.put(payload(s)); assert.equal(box.get(s.at + 1000).id, 'abc');
   assert.equal(box.get(s.at + 7 * 3600e3), null); assert.equal(m.size, 0);
   assert.equal(outbox({ setItem() { throw Error(); } }).put({}), false);
+});
+
+test('nút cầu cứu chỉ hiện khi biết vị trí và nơi đó nguy hiểm', () => {
+  const at = (level, gaps = []) => ({ level, gaps });
+  assert.equal(showSos(false, null, at(3)), false, 'chưa có vị trí');
+  for (const l of [0, 1]) assert.equal(showSos(false, true, at(l)), false); for (const l of [2, 3]) assert.equal(showSos(false, true, at(l)), true);
+  assert.equal(showSos(false, true, at(null, ['slide'])), false, 'thiếu số liệu thì không tự hiện');
+  assert.equal(showSos(true, true, at(null, ['slide'])), true, 'mất số liệu giữa chừng thì giữ'); assert.equal(showSos(true, true, at(1, ['slide'])), true);
+  assert.equal(showSos(true, true, at(1)), false, 'đủ số liệu và mức đã hạ thì cất');
 });
