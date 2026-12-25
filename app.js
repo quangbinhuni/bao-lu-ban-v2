@@ -308,7 +308,7 @@ async function retry() { const b = box.get(); if (!b || retrying || !navigator.o
 // ---------- Chạy ----------
 function notice() {
   const n = $('notice'); const off = !DEMO && !navigator.onLine;
-  n.className = `notice ${off ? 'off' : ''}`;
+  n.hidden = false; n.className = `notice ${off ? 'off' : ''}`;
   n.textContent = off ? 'Đang mất mạng. Số liệu không cập nhật được. Vẫn gọi và nhắn tin được nếu còn sóng điện thoại.' : !DEMO ? 'Bản thử nghiệm. Khi có thiên tai, hãy theo bản tin chính thức và chính quyền xã.' : pretend ? 'Đây là tình huống giả định để xem màn hình lúc nguy hiểm.' : 'Bản xem thử: số liệu thật lấy lúc 15:48 ngày 25/12/2026 và đứng yên. Bản chạy thật tự cập nhật.';
   if (DEMO) n.append(el('button', { type: 'button', textContent: pretend ? 'Về số liệu thật' : 'Xem thử lúc nguy hiểm', onclick: () => { pretend = !pretend; notice(); refresh(); } }));
 }
