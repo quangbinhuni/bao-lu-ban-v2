@@ -6,7 +6,7 @@
  */
 var LIMIT_PER_HOUR = 20;
 var LIMIT_PER_DAY = 60;
-var AREA = { south: 16.2, north: 18.2, west: 105.5, east: 107.6 };
+var AREA = { south: 6, north: 23.6, west: 101.8, east: 118 }; // cả nước, gồm Hoàng Sa và Trường Sa
 
 function doGet() {
   return reply_({ ok: true, mode: 'dien-tap' });
@@ -62,7 +62,7 @@ function clean_(b, now) {
   if (b.point) {
     if (typeof b.point.lat !== 'number' || typeof b.point.lon !== 'number') return bad('Vị trí sai dạng.');
     p = { lat: b.point.lat, lon: b.point.lon, acc: Math.round(Number(b.point.acc) || 0) };
-    if (p.lat < AREA.south || p.lat > AREA.north || p.lon < AREA.west || p.lon > AREA.east) return bad('Vị trí ngoài vùng thử nghiệm.');
+    if (p.lat < AREA.south || p.lat > AREA.north || p.lon < AREA.west || p.lon > AREA.east) return bad('Vị trí ngoài Việt Nam.');
   }
   var where = line_(b.where, 200);
   if (!p && where.length < 6) return bad('Thiếu vị trí.');
