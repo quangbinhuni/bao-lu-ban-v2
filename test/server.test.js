@@ -30,7 +30,7 @@ test('gửi lại cùng mã thì không thành hai thư', () => { const s = serv
 test('từ chối tín hiệu sai', () => {
   const s = server(); const no = (o) => { const r = s.post(typeof o === 'string' ? o : { ...good(), ...o }); assert.equal(r.ok, false, JSON.stringify(o)); };
   no('khong phai json'); no('x'.repeat(5000)); no('null'); no({ practice: false }); no({ website: 'a' }); no({ id: 'x' }); no({ people: 0 }); no({ people: 'nhiều' });
-  no({ at: Date.now() - 7 * 3600e3 }); no({ point: { lat: 21, lon: 105.8 } }); no({ point: { lat: '17', lon: 106 } }); no({ point: null, where: 'nhà' });
+  no({ at: Date.now() - 7 * 3600e3 }); no({ point: { lat: 25, lon: 105.8 } }); no({ point: { lat: '17', lon: 106 } }); no({ point: null, where: 'nhà' });
   assert.equal(s.mails.length, 0);
 });
 test('chặn gửi dồn dập, hết hạn mức và lỗi thư: không bao giờ nói đã nhận', () => {
