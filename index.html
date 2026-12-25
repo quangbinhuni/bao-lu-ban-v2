@@ -3,41 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Báo lũ bản: mức nguy hiểm lũ, sạt lở, động đất ở Quảng Trị</title>
-<meta name="description" content="Xem mức nguy hiểm lũ quét, sạt lở, lũ sông, mưa, bão, động đất ở từng xã của Quảng Trị, bản đồ nước dâng mô phỏng và cách cầu cứu. Bản thử nghiệm.">
+<title>Báo lũ bản: mức nguy hiểm thiên tai ở từng xã trên cả nước</title>
+<meta name="description" content="Xem mức nguy hiểm lũ quét, sạt lở, lũ sông, mưa, gió, bão, động đất ở từng xã của Việt Nam, gồm Hoàng Sa và Trường Sa, bản đồ vệ tinh có điểm nóng và cách cầu cứu. Bản thử nghiệm.">
 <link rel="canonical" href="https://quangbinhuni.github.io/bao-lu-ban-v2/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="claude:search" content="A Vietnamese disaster-warning app for Quảng Trị province, phone first. A person picks a commune and sees one large danger level with a flood gauge, then flash flood, river, rain, storm and earthquake rows with sources and times. A map shows satellite water and a clearly marked simulated flood, and an SOS sheet offers calling 112, a text with coordinates, and a drill email.">
 <meta name="theme-color" content="#0b4a63">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top" data-level="wait">
+<header>
   <div class="wrap bar">
     <b>Báo lũ bản</b>
-    <button id="place" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg><span id="place-name">Chọn nơi ở</span></button>
-  </div>
-  <div class="wrap status" aria-live="polite">
-    <div>
-      <p id="status-for"></p>
-      <h1 id="title">Đang lấy số liệu</h1>
-      <p id="cause"></p>
-      <p id="advice"></p>
-      <p id="stamp"></p>
-    </div>
-    <svg id="gauge" viewBox="0 0 92 190" role="img" aria-label="Thước mức nguy hiểm"></svg>
+    <button id="place" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg><span class="sr">Đổi nơi xem, đang là </span><span id="place-name">Đồng Hới</span></button>
   </div>
 </header>
-<p id="notice" class="notice" hidden></p>
+<p id="notice" class="notice off" hidden></p>
 <main class="wrap">
+  <section id="country" aria-labelledby="now">
+    <h1 id="now" role="status">Đang xem tình hình cả nước</h1>
+    <p id="now-sub" class="small"></p>
+    <div id="invite" class="invite" role="status" hidden></div>
+    <div class="map nation">
+      <p id="sky-tape" class="tape" role="status" hidden></p>
+      <canvas id="sky" tabindex="0" role="img" aria-label="Bản đồ Việt Nam tô màu theo tình hình lúc này. Danh sách bằng chữ ở phần Các nơi cần để ý."></canvas>
+      <div class="zoom"><button id="sky-in" type="button" aria-label="Phóng to">+</button><button id="sky-out" type="button" aria-label="Thu nhỏ">−</button></div>
+    </div>
+    <div id="layers" class="seg" role="group" aria-label="Lớp bản đồ"></div>
+    <ul id="legend-now" class="keys"><li><i class="k0"></i>Chưa thấy nguy hiểm</li><li><i class="k1">!</i>Chú ý</li><li><i class="k2">!!</i>Nguy hiểm</li><li><i class="k3">!!!</i>Rất nguy hiểm</li><li><i class="kx"></i>Chưa đủ số liệu</li></ul>
+    <div id="sky-box" hidden>
+      <div id="sky-kinds" class="seg" role="group" aria-label="Loại ảnh vệ tinh"></div>
+      <div class="row"><button id="sky-play" type="button" class="plain">Xem mây ba giờ qua</button><label class="tick" for="sky-fire"><input id="sky-fire" type="checkbox">Hiện điểm cháy</label></div>
+      <p id="fire-note" class="small" role="status"></p>
+      <p id="sky-help" class="small"></p>
+    </div>
+    <p class="small">Chạm vào một tỉnh hay một đảo để đọc tin. Dấu hình thoi là cảnh báo chính thức, dấu tròn là ước tính của ứng dụng.</p>
+  </section>
+  <div class="side">
+  <section id="top" class="card" data-level="wait" aria-labelledby="status-for">
+    <div class="status" aria-live="polite">
+      <div>
+        <h2 id="status-for">Phường Đồng Hới, Quảng Trị</h2>
+        <p id="title" class="big">Đang lấy số liệu</p>
+        <p id="cause"></p>
+        <p id="advice"></p>
+        <p id="stamp"></p>
+      </div>
+      <svg id="gauge" viewBox="0 0 92 190" role="img" aria-label="Thước mức nguy hiểm"></svg>
+    </div>
+  </section>
   <section aria-labelledby="h-risk">
-    <h2 id="h-risk">Từng loại thiên tai</h2>
+    <h2 id="h-risk">Từng loại thiên tai ở nơi này</h2>
     <div id="risks"></div>
+    <p id="far-note" class="small" hidden>Lũ quét, sạt lở núi và lũ sông không xét ở quần đảo này. Mưa, gió, sóng lấy ở nơi xấu nhất trong các đảo chính.</p>
     <p class="small">Bốn mức này do ứng dụng tự xếp để dễ nhìn, không phải cấp độ rủi ro thiên tai Nhà nước công bố. Khi khác nhau, hãy theo bản tin chính thức và xã.</p>
   </section>
-  <section aria-labelledby="h-map">
+  </div>
+  <section aria-labelledby="hot-title">
+    <h2 id="hot-title">Các nơi cần để ý</h2>
+    <div id="hots"><p>Đang lấy số liệu.</p></div>
+    <p class="small">Cảnh báo lũ quét, sạt lở có đủ mọi xã trong bản tin. Mưa, gió, nước sông chỉ đọc ở khoảng tám mươi nơi trải đều cả nước, nên nơi không có tên ở đây chưa chắc đã an toàn.</p>
+  </section>
+  <section id="flood" aria-labelledby="h-map">
     <h2 id="h-map">Nước dâng tới đâu</h2>
     <p id="map-note" class="small"></p>
     <div id="areas" class="seg" role="group" aria-label="Vùng trên bản đồ"></div>
@@ -55,18 +83,34 @@
   <section aria-labelledby="h-src">
     <h2 id="h-src">Nguồn số liệu</h2>
     <div id="sources"></div>
+    <p class="small">Bản thử nghiệm. Khi có thiên tai, hãy theo bản tin chính thức và chính quyền xã.</p>
     <p class="small">Tin chính thức: <a href="https://nchmf.gov.vn/">Trung tâm Dự báo khí tượng thủy văn quốc gia</a> và <a href="https://luquetsatlo.nchmf.gov.vn/">hệ thống cảnh báo lũ quét, sạt lở</a>. Số 112 nhận tin về thiên tai và yêu cầu cứu nạn suốt ngày đêm, miễn phí.</p>
-    <p class="small">Bản thử nghiệm của ThS. Hoàng Anh Vũ, chưa phải dịch vụ của trường hay của cơ quan nhà nước.</p>
+    <p class="small">Tên và ranh giới 3.321 xã, phường, đặc khu cập nhật tới ngày 20/9/2026. Bản thử nghiệm của ThS. Hoàng Anh Vũ, chưa phải dịch vụ của trường hay của cơ quan nhà nước.</p>
   </section>
 </main>
-<div id="sos-bar"><button id="sos" type="button" aria-haspopup="dialog"><b>Cầu cứu</b><span id="sos-hint">Gọi 112, nhắn vị trí</span></button></div>
+<div id="sos-bar"><a id="sos" href="tel:112" role="button"><b>Cầu cứu</b><span id="sos-hint">Gọi 112, nhắn vị trí</span></a></div>
+
+<noscript><p class="notice off">Điện thoại này không chạy được bản đồ. Cần cứu thì gọi 112.</p></noscript>
+
+<dialog id="sheet" aria-labelledby="sheet-h">
+  <div class="head"><h2 id="sheet-h"></h2><button class="close" type="button" aria-label="Đóng">×</button></div>
+  <div id="sheet-body"></div>
+</dialog>
 
 <dialog id="place-dialog" aria-labelledby="pd-h">
-  <div class="head"><h2 id="pd-h">Nơi ở của tôi</h2><button class="close" type="button" aria-label="Đóng">×</button></div>
+  <div class="head"><h2 id="pd-h">Chọn nơi xem</h2><button class="close" type="button" aria-label="Đóng">×</button></div>
   <button id="locate" class="wide" type="button">Lấy vị trí của tôi</button>
-  <p id="locate-note" class="small" role="status">Vị trí chỉ dùng trên máy này để tìm xã gần nhất, không gửi đi và không lưu lại.</p>
-  <label for="place-select">Hoặc chọn xã, phường</label>
-  <select id="place-select"></select>
+  <p id="locate-note" class="small" role="status"></p>
+  <p class="small">Vị trí chỉ dùng trên máy này để tìm ra xã, không gửi đi. Máy chỉ nhớ tên xã.</p>
+  <form id="place-form" role="search">
+    <label for="place-find">Hoặc gõ tên xã, phường, đặc khu</label>
+    <input id="place-find" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ví dụ: Lệ Thủy, Trường Sa">
+  </form>
+  <p id="place-hint" class="small" role="status"></p>
+  <div id="place-list"></div>
+  <label for="place-province">Hoặc chọn theo tỉnh, thành phố</label>
+  <select id="place-province"><option value="">Chọn tỉnh, thành phố</option></select>
+  <select id="place-commune" aria-label="Xã, phường, đặc khu" hidden></select>
 </dialog>
 
 <dialog id="sos-dialog" aria-labelledby="sd-h">
@@ -97,6 +141,11 @@
   <button id="mail" class="wide" type="button">Gửi thư diễn tập</button>
   <div id="mail-state" role="status"></div>
 </dialog>
+<script>
+// Máy cũ thiếu hai hàm này thì thêm vào, để trang vẫn chạy.
+if (!Array.prototype.at) Array.prototype.at = String.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; };
+if (window.AbortSignal && !AbortSignal.timeout) AbortSignal.timeout = function (ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; };
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
