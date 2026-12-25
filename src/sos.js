@@ -2,6 +2,11 @@
 import { fold } from './places.js';
 
 const HOUR = 3600e3;
+/**
+ * Nút cầu cứu chỉ hiện khi máy đã đo được vị trí và xã ở đó đang ở mức Nguy hiểm trở lên.
+ * was: nút đang hiện. Khi mất số liệu thì giữ nút, chỉ cất đi khi có số liệu đủ và mức đã hạ.
+ */
+export const showSos = (was, located, overall) => Boolean(located) && ((overall?.level ?? 0) >= 2 || (Boolean(was) && (overall?.level == null || overall.gaps.length > 0)));
 export const NEEDS = ['Nước vào nhà', 'Cần lên chỗ cao', 'Có người già, trẻ nhỏ', 'Có người bị thương', 'Hết nước uống, thức ăn', 'Sạt lở, nhà sập'];
 const plain = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\s+/g, ' ').trim();
 export const coords = (p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
